@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign up • Viva Lauro!</title>
+<style>
+  :root{--input-focus:#2d8cf0; --font:#323232; --main:#323232;}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f5f7;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
+  .card{width:320px;background:#e2e6ec;border:2px solid var(--main);box-shadow:6px 6px var(--main);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:12px}
+  h1{margin:.2rem 0 6px;font-size:26px}
+  input{width:100%;height:42px;border-radius:6px;border:2px solid var(--main);background:#fff;box-shadow:4px 4px var(--main);font-size:15px;font-weight:600;color:var(--font);padding:6px 10px;outline:none}
+  input:focus{border-color:var(--input-focus)}
+  .row{display:flex;gap:10px;justify-content:space-between;align-items:center}
+  .btn{height:42px;padding:0 16px;border:2px solid var(--main);border-radius:6px;background:#fff;box-shadow:4px 4px var(--main);font-weight:700;cursor:pointer}
+  .link{background:transparent;border:0;text-decoration:underline;color:#0b57d0;cursor:pointer}
+  .alert{display:none;font-size:13px;color:#b00020;background:#ffe9ed;border:1px solid #b00020;padding:6px 8px;border-radius:6px}
+  .ok{display:none;font-size:13px;color:#0a6d2a;background:#e7ffef;border:1px solid #0a6d2a;padding:6px 8px;border-radius:6px}
+  small{color:#555}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Criar conta</h1>
+    <form id="form-sign">
+      <input id="email" type="email" placeholder="Seu e-mail" autocomplete="username" required />
+      <input id="pass1" type="password" placeholder="Senha (mín. 6)" autocomplete="new-password" required />
+      <input id="pass2" type="password" placeholder="Confirmar senha" autocomplete="new-password" required />
+      <div class="row">
+        <button class="btn" type="submit">Cadastrar</button>
+        <a class="link" href="login.html">Voltar ao login</a>
+      </div>
+      <div id="err" class="alert"></div>
+      <div id="ok" class="ok">Conta criada! Entrando…</div>
+    </form>
+    <small>Demo local. Para produção, use Firebase/Auth0/back-end.</small>
+  </div>
+
+<script>
+const LS_USERS='auth_users', LS_SESSION='auth_session';
+
+const $=s=>document.querySelector(s);
+function getUsers(){ try{ return JSON.parse(localStorage.getItem(LS_USERS)||'{}'); }catch{ return {}; } }
+function saveUsers(o){ localStorage.setItem(LS_USERS, JSON.stringify(o)); }
+function startSession(email){ localStorage.setItem(LS_SESSION, JSON.stringify({email,ts:Date.now()})); }
+async function sha256(t){ const e=new TextEncoder().encode(t),b=await crypto.subtle.digest("SHA-256",e); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function show(el,msg){ el.textContent=msg; el.style.display='block'; }
+function hide(el){ el.style.display='none'; }
+function goHome(){ window.location.href="inicial.html"; }
+
+// Pré-preenche e-mail vindo do login (ex: signup.html?email=foo@bar)
+(function prefill(){
+  const p=new URLSearchParams(location.search).get('email');
+  if(p) $('#email').value=p;
+})();
+
+$('#form-sign').addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const email=$('#email').value.trim().toLowerCase();
+  const p1=$('#pass1').value, p2=$('#pass2').value;
+  const err=$('#err'), ok=$('#ok'); hide(err); hide(ok);
+
+  if(!email||!p1||!p2) return show(err,'Preencha todos os campos.');
+  if(p1!==p2) return show(err,'As senhas não conferem.');
+  if(p1.length<6) return show(err,'Use ao menos 6 caracteres na senha.');
+
+  const users=getUsers();
+  if(users[email]) return show(err,'Este e-mail já está cadastrado. Volte ao login.');
+
+  users[email]={hash:await sha256(p1), createdAt:Date.now()};
+  saveUsers(users);
+  show(ok,'Conta criada! Entrando…');
+
+  // login automático
+  startSession(email);
+  goHome(); // -> inicial.html
+});
+</script>
+</body>
+</html>

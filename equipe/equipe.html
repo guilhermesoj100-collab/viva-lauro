@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Equipe!</title>
+  <meta name="description" content="Equipe de desenvolvimento" />
+  <meta name="keywords" content="sobre nós, equipe" />
+  <meta name="author" content="Guilherme Silva" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0a0b0d; --panel:#14161b; --panel2:#181b22;
+      --line:#242936; --text:#e8ecf7; --muted:#a9b2c9;
+      --accent:#2ea3ff; --radius:18px; --shadow:0 30px 60px rgba(0,0,0,.35);
+    }
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{
+      margin:0; color:var(--text);
+      font:600 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 100% 0%, rgba(46,163,255,.06), transparent 50%),
+        var(--bg);
+      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    }
+    .container{ width:min(1100px,92vw); margin:auto; padding:24px 0 }
+
+    /* Topo (dark) */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      border-bottom:1px solid var(--line);
+      background:rgba(10,11,13,.55); backdrop-filter:saturate(1.1) blur(8px);
+    }
+    .nav{ width:min(1100px,92vw); margin:auto; padding:16px 0; display:flex; justify-content:space-between; align-items:center }
+    .brand{ font-weight:900; letter-spacing:.02em }
+    .place{ opacity:.7 }
+
+    h1{ text-align:center; margin:22px 0 6px }
+    p.lead{ text-align:center; margin:0 0 18px; color:var(--muted) }
+
+    /* Timeline vertical (tudo descendo) */
+    .timeline{
+      position:relative; margin:26px 0 10px 18px;
+      display:flex; flex-direction:column; gap:24px;
+    }
+    .timeline::before{
+      content:""; position:absolute; left:8px; top:0; bottom:0; width:3px;
+      background:linear-gradient(180deg, rgba(46,163,255,.28), rgba(46,163,255,.12));
+      border-radius:3px;
+    }
+    .card{
+      position:relative; margin-left:28px;
+      background:linear-gradient(180deg,var(--panel),var(--panel2));
+      border:1px solid var(--line); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:20px;
+      transform:translateY(18px); opacity:0;
+      transition:transform .7s cubic-bezier(.22,.8,.3,1), opacity .6s ease;
+    }
+    .card.show{ transform:none; opacity:1 }
+    .card::before{
+      content:""; position:absolute; left:-28px; top:22px; width:14px; height:14px; border-radius:50%;
+      background:var(--accent); outline:3px solid rgba(10,11,13,.9); border:2px solid var(--line);
+      box-shadow:0 0 0 2px rgba(46,163,255,.25);
+    }
+    .card h3{ margin:0 0 10px; font-size:22px }
+    .card p{ margin:8px 0 0; color:var(--muted) }
+
+    .membro{
+      display:block; width:min(280px,85%); aspect-ratio:7/9; object-fit:cover;
+      margin:0 auto 12px; border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 36px rgba(0,0,0,.35);
+    }
+
+    table{ width:100%; border-collapse:collapse; margin-top:12px; background:#0f1116; border-radius:12px; overflow:hidden }
+    th,td{ border:1px solid #222838; padding:10px; text-align:center; color:#d9e3ff }
+    th{ background:#121621 }
+
+    .center{ text-align:center }
+    .btn{
+      display:inline-block; padding:12px 22px; margin:28px auto 8px;
+      background:#0f1116; color:#e8ecf7; border:1px solid #222838; border-radius:12px; text-decoration:none; font-weight:900;
+      transition:transform .1s ease, background .15s ease
+    }
+    .btn:hover{ transform:translateY(-2px); background:#141821 }
+
+    @media (max-width:600px){
+      .timeline{ margin-left:12px; gap:18px }
+      .card{ margin-left:24px }
+      .card::before{ left:-24px }
+    }
+  </style>
+</head>
+<body>
+  <!-- Topo -->
+  <div class="topbar">
+    <div class="nav">
+      <div class="brand">Cuidando do <b>Nosso Bairro</b></div>
+      <div class="place">Lauro de Freitas • BA</div>
+    </div>
+  </div>
+
+  <main class="container">
+    <h1>Equipe de desenvolvimento</h1>
+    <p class="lead">Esta é a nossa equipe de desenvolvimento.</p>
+    <hr style="border-color:#1b2233; opacity:.4">
+
+    <h2 style="text-align:center; margin-top:16px">Palavras dos membros</h2>
+
+    <!-- Linha do tempo (um embaixo do outro) -->
+    <section class="timeline">
+
+      <!-- GUILHERME (texto intacto) -->
+      <article class="card" id="guilherme">
+        <h3>Guilherme Silva</h3>
+        <img
+          src="https://lh3.googleusercontent.com/pw/AP1GczOWb-MkH30CHf5CT6xmc8mCwnFl2sXqfvg_5B2_LS-4NAnD_T767NQ8Cro-95NPUnzh07CykKUXoddIFn_frdjV6zkYTpshfxZcdzBhCyzETgCR8v03YonRbz2zepYnn9sXiaC9pOLt2Ky4H2UUl2b5jA=w654-h869-s-no-gm?authuser=0"
+          alt="Foto de Guilherme"
+          class="membro"
+          onerror="this.onerror=null; this.src='https://placehold.co/280x360/111621/CCD6FF?text=Guilherme';"
+        >
+        <p>Olá, meu nome é Guilherme, tenho 14 anos e estudo no Colégio Cadetes Mirins, em Lauro de Freitas,
+          na região metropolitana de Salvador, Bahia.</p>
+        <p>Minha participação no Liga Jovem despertou em mim a vontade de transformar ideias em ações reais,
+          capazes de melhorar a vida das pessoas ao meu redor. Foi assim que nasceu este site — um espaço para
+          mostrar nossos sonhos, projetos e a forma como planejamos ajudar nossa comunidade e os bairros mais
+          afastados da cidade.</p>
+        <p>Acredito que mudanças começam com atitudes simples, mas cheias de propósito. Quero inspirar outros
+          jovens a acreditar no seu próprio potencial, a se unir e a lutar por um futuro melhor. Fazer parte
+          desta equipe é mais do que um compromisso: é a chance de aprender, crescer e deixar uma marca positiva
+          no mundo.</p>
+        <table>
+          <tr><th>Nome</th><th>Idade</th><th>Cargo</th></tr>
+          <tr><td>Guilherme Silva</td><td>14 anos</td><td>Estudante</td></tr>
+        </table>
+      </article>
+
+      <!-- JEFTÉ (texto intacto) -->
+      <article class="card" id="jefte">
+        <h3>Jefté Elias</h3>
+        <img
+          src="https://lh3.googleusercontent.com/pw/AP1GczPOR49vt4h2OEK7l7hBTsGzDvSx3oXi3iNg3o5n_WSMlQ8kLJ-eZeQq2liHMYhJRVSZqL43RE5x85D-7MFvFphymatPMOB6dibf28Uy7T7IEUEGyKnuv5oMlraAUWnTBi5QYDCGKbxYzazRirIqydkZIQ=w391-h869-s-no-gm?authuser=0"
+          alt="Foto de Jefté Elias"
+          class="membro"
+          onerror="this.onerror=null; this.src='https://placehold.co/280x360/111621/CCD6FF?text=Jefte';"
+        >
+        <p>Com a minha inscrição no Liga Jovem tivemos a ideia de criar um site que mostrasse melhor como
+           pensamos em ajudar nossa comunidade e os subúrbios de Lauro de Freitas.</p>
+        <p>Eu me chamo Jefté Elias de Jesus Rodrigues Silva, tenho 18 anos de idade e sou aluno do Colégio
+           Cadetes Mirins, em Lauro de Freitas, região metropolitana de Salvador, na Bahia.</p>
+        <p>Estou muito feliz por fazer parte dessa equipe composta por jovens que querem fazer a diferença não só
+           em nossa comunidade, mas também no mundo.</p>
+        <table>
+          <tr><th>Nome</th><th>Idade</th><th>Cargo</th></tr>
+          <tr><td>Jefté Elias</td><td>18 anos</td><td>Estudante</td></tr>
+        </table>
+      </article>
+
+      <!-- ERIVAN (texto intacto) -->
+      <article class="card" id="erivan">
+        <h3>Erivan Lima</h3>
+        <img
+          src="https://lh3.googleusercontent.com/pw/AP1GczPGgTW8Lz2dEHFZIU3mCjtUqNdReBmWFboaZHEbt8NKblN4KX10OkMGtUXf-WFGRnmI8nm4ErMMNTsWei07cqvlcsdHimmZ--15HL2AyYbUt9gQAzgmLIUiucFsA5sLYx8_d_rByYYyEYSDLpOG-Dlj=w594-h869-s-no-gm?authuser=0"
+          alt="Foto de Erivan Lima"
+          class="membro"
+          onerror="this.onerror=null; this.src='https://placehold.co/280x360/111621/CCD6FF?text=Erivan';"
+        >
+        <p>Meu nome é Erivan Lima Alves, tenho 14 anos e estudo no Colégio Cadetes Mirins, em Lauro de Freitas,
+           Bahia. Sou movido pela vontade de aprender e pela determinação de superar meus próprios limites. No
+           colégio, aprendi que disciplina, respeito e trabalho em equipe são essenciais para alcançar grandes
+           resultados.</p>
+        <p>Quero participar do Desafio Liga Jovem para mostrar que, com coragem e dedicação, é possível transformar
+           ideias em ações que inspiram e fazem a diferença. Vejo este desafio como uma oportunidade única de crescer,
+           aprender com novas experiências e contribuir com soluções criativas para o futuro.</p>
+        <table>
+          <tr><th>Nome</th><th>Idade</th><th>Cargo</th></tr>
+          <tr><td>Erivan Lima</td><td>14 anos</td><td>Estudante</td></tr>
+        </table>
+      </article>
+
+      <!-- MATHEUS (texto intacto) -->
+      <article class="card" id="matheus">
+        <h3>Matheus Endrick</h3>
+        <img
+          src="https://lh3.googleusercontent.com/pw/AP1GczM6gvZprcanIzoyUjfsDL-bOL6n_fCBXWzxVb0QP73DGMpx9P5kPxQf6z9sDgMUknGKZhRmfBMGr8JDY_stI3Q2glZ7FlqU4T_WTwh1Jsei_MvthLUJUR7J2ND70dRrIL4NQ16IC3hXrVrwrmka2PgDuA=w391-h869-s-no-gm?authuser=0
+          alt="Foto de Matheus"
+          class="membro"
+          onerror="this.onerror=null; this.src='https://placehold.co/280x360/111621/CCD6FF?text=Matheus';"
+        >
+        <p>Meu nome é Matheus, tenho 18 anos e sou movido por desafios e novas ideias. Desde cedo, desenvolvi
+          interesse por tecnologia, marketing digital e criação de negócios. Sou curioso, proativo e sempre busco
+          aprender algo novo para transformar ideias em resultados concretos.</p>
+        <p>Acredito que cada experiência é uma oportunidade de evolução e que o futuro se constrói com atitude,
+          dedicação e criatividade. Estou aqui para dar o meu melhor, crescer junto com a equipe e mostrar que,
+          com visão e esforço, é possível chegar longe.</p>
+        <table>
+          <tr><th>Nome</th><th>Idade</th><th>Cargo</th></tr>
+          <tr><td>Matheus Endrick</td><td>18 anos</td><td>Estudante</td></tr>
+        </table>
+      </article>
+
+      <!-- MARCELO (texto intacto) -->
+      <article class="card" id="marcelo">
+        <h3>Marcelo Silva</h3>
+        <img
+          src="https://lh3.googleusercontent.com/pw/AP1GczOvh06G8IpyhrvvyqcqrjpYp_o0g64pVz7lT_KaCXeFUJkcIrVh0J7P6z2BSziLN2LMr18qX3mPmItkuXsJSFLUrZvP1Qi5OlXRjmBslmIieHDqxTkfYp-Ad87mpM4KYlZldFw3IsI2MKwkJ56Kc1ih=w350-h466-s-no-gm?authuser=0"
+          alt="Foto de Marcelo Silva"
+          class="membro"
+          onerror="this.onerror=null; this.src='https://placehold.co/280x360/111621/CCD6FF?text=Marcelo+Silva';"
+        >
+        <p>Meu nome é Marcelo Silva, tenho 14 anos, e confesso que estou muito ansioso com esse projeto. 
+           É a primeira vez que participo de algo tão importante e a expectativa de ver tudo dar certo 
+           me deixa com o coração acelerado.</p>
+        <p>Quero aprender o máximo possível, dar ideias e contribuir com minha energia. Às vezes bate o nervosismo, 
+           mas sei que faz parte do processo de crescer e se desafiar. Para mim, esse trabalho é mais do que 
+           uma simples atividade: é uma chance de mostrar quem eu sou e o quanto posso colaborar com a equipe.</p>
+        <p>Mesmo com toda essa ansiedade, acredito que ela pode se transformar em motivação. 
+           Estou pronto para dar meu melhor e viver essa experiência de forma intensa e verdadeira.</p>
+        <table>
+          <tr><th>Nome</th><th>Idade</th><th>Cargo</th></tr>
+          <tr><td>Marcelo Silva</td><td>14 anos</td><td>Estudante</td></tr>
+        </table>
+      </article>
+
+      <!-- ISRAEL (texto intacto) -->
+      <article class="card" id="israel">
+        <h3>Israel Musse</h3>
+        <img
+          src="https://lh3.googleusercontent.com/pw/AP1GczOuy1MC9B6ZlhHQc_tIhnEQQHysYjC5Af77y5KBIaH7kEryXNY3jNCrxsTCchVDpTzem46ZUWmaVK_wsFVbGnQZTQSz98eHJN851UyPV8XDOifd1m8Y2HJCq0On36jKb7vkKm0gWgr5pIpHHRLe_0I=w869-h869-s-no-gm?authuser=0"
+          alt="Foto de Israel Musse"
+          class="membro"
+          onerror="this.onerror=null; this.src='https://placehold.co/280x360/111621/CCD6FF?text=Israel+Musse';"
+        >
+        <p>Olá, sou Israel Musse (41 anos), coordenador pedagógico da Escola municipal de Cadetes Mirins. Sinto-me muito feliz pelo privilégio em interagir com os alunos do 9° ano para a contrução de um projeto tão enobrecedor para a sociedade. Através dele, fomentaremos os impactos da ações de socialização e os meios de comunicação e visibilidade que uma sociedade precisa para contemplar a dignidade humana. Firmes e fortes, rumo à uma educação transformadora. </p>
+        <table>
+          <tr><th>Nome</th><th>Idade</th><th>Cargo</th></tr>
+          <tr><td>Israel Musse</td><td>41 anos</td><td>Coordenador pedagógico</td></tr>
+        </table>
+      </article>
+
+    </section>
+
+    <!-- Botão voltar (texto intacto) -->
+    <div class="center">
+      <a href="../inicial.html" class="btn">Página inicial.</a>
+    </div>
+
+    <hr style="margin-top:24px; border-color:#1b2233; opacity:.4">
+  </main>
+
+  <script>
+    // animação de entrada nos cartões
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); io.unobserve(e.target); }});
+    },{threshold:.2});
+    document.querySelectorAll('.card').forEach(el=>io.observe(el));
+  </script>
+</body>
+</html>

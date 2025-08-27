@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ECM • Liga Jovem • Cuidando do Nosso Bairro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="description" content="Projeto Viva Lauro educação trabalho e segurança comunitária em Lauro de Freitas.">
+
+<style>
+:root{
+  --bg:#0a0b0d; --panel:#14161b; --panel-2:#181b22;
+  --text:#e8ecf7; --muted:#a9b2c9; --line:#242936;
+  --accent:#2ea3ff; --accent2:#42e392;
+  --radius:18px; --radius-sm:14px;
+  --shadow:0 30px 60px rgba(0,0,0,.35);
+  --tile-tilt: 6deg;
+}
+*{box-sizing:border-box} html,body{height:100%}
+body{
+  margin:0; background:radial-gradient(1200px 600px at 100% 0%, rgba(46,163,255,.06), transparent 50%), var(--bg);
+  color:var(--text);
+  font:600 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+a{color:inherit; text-decoration:none}
+
+#progress{position:fixed; inset:0 auto auto 0; height:3px; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent2)); box-shadow:0 0 12px rgba(46,163,255,.6); z-index:70}
+
+.topbar{position:sticky; top:0; z-index:60; border-bottom:1px solid var(--line); background:rgba(10,11,13,.55); backdrop-filter:saturate(1.1) blur(8px)}
+.nav{width:min(1200px,92vw); margin:auto; display:flex; align-items:center; justify-content:space-between; padding:18px 0}
+.brand{font-weight:900; letter-spacing:.02em; font-size:18px}
+.nav a{margin-left:22px; font-weight:800; opacity:.88; position:relative}
+.nav a::after{content:""; position:absolute; left:0; right:100%; bottom:-6px; height:2px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:right .25s ease}
+.nav a:hover{opacity:1}
+.nav a:hover::after{ right:0 }
+
+.hero{width:min(1200px,92vw); margin:72px auto 40px; position:relative; isolation:isolate}
+.hero .eyebrow{display:inline-block; margin-bottom:14px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; font-size:.8rem; color:#cfe1ff}
+.hero h1{margin:0 0 14px; font-weight:900; letter-spacing:-.02em; font-size:clamp(40px,6.2vw,74px); line-height:1.02; background:linear-gradient(90deg,#ffffff,#bfe2ff 35%,#42e392 70%,#ffffff); -webkit-background-clip:text; background-clip:text; color:transparent; background-size:200% 100%; animation:shine 10s linear infinite}
+@keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.hero p{margin:.25rem 0; max-width:72ch; color:var(--muted); font-weight:600}
+.badges{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+.badges span{background:rgba(255,255,255,.06); border:1px solid var(--line); color:#eaf2ff; padding:.28rem .55rem; border-radius:999px; font-size:.82rem; font-weight:900}
+.watermark{position:absolute; right:-2%; bottom:-8%; width:min(48vw,620px); aspect-ratio:1/1; background:url("assets/liga-jovem-logo.png") center/contain no-repeat; opacity:.06; filter:grayscale(100%) contrast(1.1); transform:rotate(-8deg); pointer-events:none; z-index:-1; animation:float 12s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(-8deg)}}
+
+.rail{width:min(1200px,92vw); margin:32px auto 96px; display:grid; gap:24px; grid-template-columns:1fr 1fr}
+@media (max-width:980px){ .rail{grid-template-columns:1fr} }
+
+.tile{
+  background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); overflow:hidden; position:relative; min-height:320px; padding:24px;
+  transform:translateY(24px) scale(.985); opacity:0;
+  transition:transform .8s cubic-bezier(.22,.8,.3,1), opacity .8s ease, border-color .2s ease, box-shadow .2s ease, filter .2s ease;
+  transform-style:preserve-3d;
+}
+.tile::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:.18; background:conic-gradient(from 0deg at 50% 50%, rgba(46,163,255,.45), rgba(66,227,146,.45), rgba(46,163,255,.45)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; padding:1px; animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tile.show{transform:none; opacity:1}
+.tile:hover{ border-color:#2f3a53; box-shadow:0 40px 80px rgba(0,0,0,.45); filter:saturate(1.02) }
+.tile small{color:#8fa0c2; font-weight:900; letter-spacing:.12em; text-transform:uppercase}
+.tile h3{margin:6px 0 6px; font-size:22px}
+.tile p{margin:8px 0 0; color:var(--muted)}
+.list{display:grid; gap:10px; margin-top:10px}
+.item{background:#0f1116; border:1px solid #222838; border-radius:12px; padding:10px; color:#cdd6ee}
+.item b{color:#e8ecf7}
+.tile.tilt:hover{ transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) }
+
+.media{padding:24px}
+.media .badge{display:inline-block; padding:.28rem .55rem; border-radius:999px; font-size:.78rem; font-weight:900; background:rgba(255,255,255,.08); border:1px solid var(--line); color:#dfe7fb}
+.corner-logo{position:absolute; right:16px; bottom:16px; width:120px; height:120px; background:url("https://lh3.googleusercontent.com/pw/AP1GczPL8IkKjLZOnR1vstPcU4QzBUsiqGVs8Yu7qiUz9W-P8EFCI6wg-DS6rXdk9cPKEikrvfGXJN3uIBtTxQt-JA_AYvP3gpUnQcRM0Wn5lpX_LbEqSVqg97niUlrOhceLZdRG22MzAB-x2S2hfo18lXaVRw=w454-h500-s-no-gm?authuser=0") center/contain no-repeat; filter:drop-shadow(0 6px 16px rgba(0,0,0,.5)); opacity:.95; border-radius:16px}
+@media (max-width:520px){ .corner-logo{ width:90px; height:90px; right:12px; bottom:12px } }
+
+.faq details{background:#0f1116; border:1px solid #222838; border-radius:12px; padding:12px; transition:background .2s ease}
+.faq details+details{margin-top:10px}
+.faq summary{cursor:pointer; font-weight:900; color:#e8ecf7}
+.faq summary::-webkit-details-marker{display:none}
+.faq details[open]{background:#12141a}
+
+.chart-tile{padding:18px}
+.canvas-wrap{background:#0f1116; border:1px solid #222838; border-radius:14px; padding:12px}
+.chart-box{position:relative; width:100%; height:360px}
+.legend{display:flex; gap:12px; flex-wrap:wrap; font-size:.88rem; margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:8px; padding:4px 8px; border-radius:999px; background:#12141a; border:1px solid #222838; color:#cdd6ee}
+.legend i{width:14px; height:14px; display:inline-block; background:#2ea3ff; border-radius:3px}
+.legend i.g{background:#42e392}
+
+:focus-visible{outline:3px solid var(--accent); outline-offset:3px; border-radius:12px}
+@media (prefers-reduced-motion: reduce){
+  .tile, .watermark, .nav a::after{ animation:none !important; transition:none !important }
+  .tile{ transform:none !important; opacity:1 !important }
+}
+</style>
+</head>
+<body>
+
+<div id="progress" aria-hidden="true"></div>
+
+<div class="topbar">
+  <div class="nav">
+    <div class="brand">ECM • Liga Jovem</div>
+    <nav>
+      <a href="#inicio">Início</a>
+      <a href="equipe/equipe.html">Equipe</a>
+      <a href="sobre.html">Quem nós somos</a>
+    </nav>
+  </div>
+</div>
+
+<section class="hero" id="inicio">
+  <span class="eyebrow">Liga Jovem • Viva Lauro</span>
+  <h1>Juntos contra a criminalidade!</h1>
+  <p>Nossa proposta é firme enfrentar a criminalidade com inteligência coletiva e presença constante.
+     A mudança nasce quando unimos <strong>educação</strong> <strong>trabalho digno</strong> e
+     <strong>participação ativa</strong> da comunidade. Segurança se constrói com oportunidade justiça e respeito não com improviso.</p>
+  <p>Investir em <strong>limpeza urbana</strong> <strong>saneamento</strong> <strong>cultura</strong> e
+     <strong>capacitação</strong> abre portas e afasta os jovens do aliciamento. Queremos um bairro em que
+     estudar circular e empreender sejam rotinas possíveis e não exceções.</p>
+  <p>Vamos formar uma rede estável entre escola famílias comércio local e serviços públicos para garantir acompanhamento contínuo dos jovens. As ações priorizam escuta ativa transparência e resultados mensuráveis com foco nas áreas que mais precisam.</p>
+  <p>Se você é estudante responsável comerciante ou servidor público junte se a nós. Sua participação fortalece oficinas mutirões e frentes de trabalho que transformam a rotina do bairro e protegem vidas.</p>
+  <div class="badges">
+    <span>#Educação</span><span>#PrimeiroEmprego</span><span>#CidadeSegura</span><span>#ComunidadeUnida</span>
+  </div>
+  <div class="watermark" aria-hidden="true"></div>
+</section>
+
+<section class="rail" id="tiles">
+
+  <article class="tile media tilt reveal" aria-label="ECM Escola de Cadetes Mirins" data-delay="0">
+    <span class="badge">ECM • Escola de Cadetes Mirins</span>
+    <h3 style="margin:10px 0 4px">Cuidando do Nosso Bairro</h3>
+    <p>Projeto integrado de prevenção à violência em Lauro de Freitas com participação de estudantes educadores e comunidade.</p>
+    <p>A ECM atua na formação cidadã estimulando disciplina respeito e cooperação valores que orientam cada atividade do projeto dentro e fora da escola.</p>
+    <i class="corner-logo" aria-hidden="true"></i>
+  </article>
+
+  <article class="tile tilt reveal" data-delay="1">
+    <small>pilar 1</small>
+    <h3>Educação que protege</h3>
+    <p>Reforço escolar leitura tecnologia e cultura ampliam horizontes e formam cidadania.</p>
+    <div class="list">
+      <div class="item"><b>Mentoria e reforço</b> em escolas públicas</div>
+      <div class="item"><b>Biblioteca viva</b> e leitura guiada</div>
+      <div class="item"><b>Tech básica</b> apps e internet segura</div>
+      <div class="item"><b>Clube de ciências</b> experiências e feiras</div>
+      <div class="item"><b>Oficina criativa</b> escrita audiovisual e podcast</div>
+    </div>
+    <p>Resultados esperados aumento da presença escolar melhoria em leitura e matemática e mais jovens conectados com projetos de vida saudáveis.</p>
+  </article>
+
+  <article class="tile tilt reveal" data-delay="2">
+    <small>pilar 2</small>
+    <h3>Trabalho e renda</h3>
+    <p>Capacitações curtas empreendedorismo de bairro e ponte com o comércio local.</p>
+    <div class="list">
+      <div class="item"><b>Qualificação relâmpago</b> 2 a 4 semanas</div>
+      <div class="item"><b>Feira de vagas</b> com negócios locais</div>
+      <div class="item"><b>Primeiro emprego</b> com mentoria</div>
+      <div class="item"><b>Trilha de currículo</b> e simulação de entrevista</div>
+      <div class="item"><b>Finanças pessoais</b> organização de orçamento</div>
+    </div>
+    <p>Objetivo preparar jovens para oportunidades reais gerando renda imediata e ampliando a confiança de quem está começando.</p>
+  </article>
+
+  <article class="tile tilt reveal" data-delay="3">
+    <small>pilar 3</small>
+    <h3>Espaços seguros</h3>
+    <p>Iluminação rotas seguras e zeladoria ativa dão vida às ruas.</p>
+    <div class="list">
+      <div class="item"><b>Iluminação e poda</b> de pontos críticos</div>
+      <div class="item"><b>Rotas seguras</b> para escolas e unidades de saúde</div>
+      <div class="item"><b>Praças ativas</b> com esporte e cultura</div>
+      <div class="item"><b>Pintura de faixas</b> e sinalização simples</div>
+      <div class="item"><b>Mapa colaborativo</b> de riscos e soluções</div>
+    </div>
+    <p>Com mais gente circulando espaços limpos e iluminados reduzimos oportunidades do crime e fortalecemos o sentimento de pertencimento.</p>
+  </article>
+
+  <article class="tile tilt reveal" data-delay="4">
+    <small>pilar 4</small>
+    <h3>Ambiente e saúde</h3>
+    <p>Reciclagem saneamento e educação ambiental geram dignidade e bem estar.</p>
+    <div class="list">
+      <div class="item"><b>Pontos de coleta</b> e mutirões</div>
+      <div class="item"><b>Oficinas</b> de compostagem e separação</div>
+      <div class="item"><b>Apoio socioassistencial</b> a famílias atingidas</div>
+      <div class="item"><b>Campanha escola limpa</b> materiais e sinalização</div>
+      <div class="item"><b>Horta comunitária</b> piloto com participação de alunos</div>
+    </div>
+    <p>Cuidar do ambiente é cuidar da saúde física e mental. A comunidade aprende produz e vê resultado na própria rua.</p>
+  </article>
+
+  <article class="tile tilt reveal" data-delay="5">
+    <small>ação integrada</small>
+    <h3>Policiamento inteligente e tecnologia</h3>
+    <div class="list">
+      <div class="item"><b>Presença orientada por dados</b> horários e locais críticos</div>
+      <div class="item"><b>Valorização dos profissionais</b> treinamento e saúde mental</div>
+      <div class="item"><b>Câmeras comunitárias</b> com privacidade</div>
+      <div class="item"><b>Mediação de conflitos</b> com lideranças locais</div>
+      <div class="item"><b>Canal de denúncia seguro</b> anônimo</div>
+    </div>
+    <p>Integração com órgãos públicos e conselhos comunitários priorizando prevenção escuta e respostas rápidas a situações recorrentes.</p>
+  </article>
+
+  <article class="tile tilt reveal" data-delay="6">
+    <small>como vamos agir</small>
+    <h3>Três frentes de trabalho</h3>
+    <div class="list">
+      <div class="item"><b>1) Educação e mentoria</b> reforço carreira visitas</div>
+      <div class="item"><b>2) Trabalho e renda</b> cursos rápidos e ponte com comércio</div>
+      <div class="item"><b>3) Cidade limpa e segura</b> coleta sinalização e rotas</div>
+    </div>
+    <p>Calendário dos primeiros noventa dias semanas 1 a 4 diagnóstico participativo e mobilização semanas 5 a 8 oficinas e mutirões semanais semanas 9 a 12 avaliação pública com ajustes e novas metas.</p>
+  </article>
+
+  <article class="tile chart-tile reveal" data-delay="7">
+    <small>dados</small>
+    <h3>Taxa de homicídios em Lauro de Freitas</h3>
+    <div class="canvas-wrap">
+      <div class="chart-box"><canvas id="chart"></canvas></div>
+    </div>
+    <div class="legend">
+      <span><i></i> Homicídios por 100 mil</span>
+      <span><i class="g"></i> Meta desejada</span>
+    </div>
+    <p style="color:#8fa0c2; font-size:.88rem; margin-top:8px">De 2017 para 2022 há redução importante mas a taxa ainda supera a meta. O objetivo é acelerar a queda com ações integradas e acompanhamento mensal dos indicadores do bairro.</p>
+    <p style="color:#8fa0c2; font-size:.88rem; margin-top:6px">Fonte Atlas da Violência Ipea FBSP 2015 2017 e 2022 estimado.</p>
+    <noscript><p>Ative o JavaScript para ver o gráfico.</p></noscript>
+  </article>
+
+  <article class="tile tilt reveal" data-delay="8">
+    <small>impacto</small>
+    <h3>Metas de curto prazo</h3>
+    <div class="list">
+      <div class="item"><b>+80%</b> presença nas oficinas</div>
+      <div class="item"><b>+3</b> qualificações por semestre</div>
+      <div class="item"><b>-20%</b> lixo irregular nas áreas alvo</div>
+      <div class="item"><b>+10</b> novas parcerias ativas</div>
+    </div>
+    <p>Indicadores complementares evasão escolar queda no número de conflitos em torno da escola satisfação das famílias e percepção de segurança nas rotas diárias.</p>
+    <p>Transparência com prestação de contas simples e painel público de metas e resultados para a comunidade acompanhar de perto.</p>
+  </article>
+
+  <article class="tile reveal" data-delay="9">
+    <small>faq</small>
+    <h3>Perguntas frequentes</h3>
+    <div class="faq" style="margin-top:10px">
+      <details open>
+        <summary>Quem pode participar?</summary>
+        <p style="margin:10px 0 0">Qualquer morador de qualquer idade. Há atividades para jovens famílias voluntários e parceiros.</p>
+      </details>
+      <details>
+        <summary>É de graça?</summary>
+        <p style="margin:10px 0 0">Sim. As ações são gratuitas graças a parcerias emendas e trabalho voluntário. Doações de materiais são bem vindas.</p>
+      </details>
+      <details>
+        <summary>Como eu ajudo?</summary>
+        <p style="margin:10px 0 0">Participe das oficinas indique vagas do comércio local ofereça mentoria ou apoio logístico. Toda ajuda é útil.</p>
+      </details>
+      <details>
+        <summary>Privacidade e dados</summary>
+        <p style="margin:10px 0 0">Coletamos apenas o essencial para o funcionamento das atividades. Não compartilhamos dados pessoais sem consentimento.</p>
+      </details>
+      <details>
+        <summary>Onde acontecem as ações?</summary>
+        <p style="margin:10px 0 0">As atividades se concentram nas escolas praças e espaços parceiros do bairro seguindo cronograma divulgado com antecedência para facilitar a participação.</p>
+      </details>
+      <details>
+        <summary>Como falar com a equipe?</summary>
+        <p style="margin:10px 0 0">Procure a coordenação da ECM em horário escolar ou converse com um dos representantes do projeto para se inscrever como participante ou voluntário.</p>
+      </details>
+    </div>
+  </article>
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+
+<script>
+const progress = document.getElementById('progress');
+function updateProgress(){
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop)/(h.scrollHeight - h.clientHeight);
+  progress.style.width = (scrolled*100)+'%';
+}
+document.addEventListener('scroll', updateProgress, {passive:true});
+updateProgress();
+
+const tiles = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const delay = Number(e.target.dataset.delay||0)*60;
+      e.target.style.transitionDelay = (delay)+'ms';
+      e.target.classList.add('show');
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:.16});
+tiles.forEach(el=>io.observe(el));
+
+const supportsHover = window.matchMedia('(hover:hover)').matches;
+if(supportsHover){
+  document.querySelectorAll('.tile.tilt').forEach(card=>{
+    card.addEventListener('mousemove', (e)=>{
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top)  / r.height;
+      const ry = (x - 0.5) * 2 * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tile-tilt'));
+      const rx = -(y - 0.5) * 2 * parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tile-tilt'));
+      card.style.setProperty('--rx', rx+'deg');
+      card.style.setProperty('--ry', ry+'deg');
+    });
+    card.addEventListener('mouseleave', ()=>{
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+  });
+}
+
+const ctx = document.getElementById('chart').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['2015','2017','2022'],
+    datasets: [
+      {
+        label: 'Homicídios por 100 mil',
+        data: [92.5, 99.0, 51.1],
+        borderWidth: 0,
+        borderRadius: 8,
+        backgroundColor: (ctx) => {
+          const {chart} = ctx; const c = chart.ctx;
+          const g = c.createLinearGradient(0,0,0,300);
+          g.addColorStop(0,'#3bb6ff'); g.addColorStop(1,'#187ad1'); return g;
+        }
+      },
+      { label:'Meta desejada', type:'line', data:[40,40,40], fill:false, borderColor:'#42e392', borderWidth:3, pointRadius:0, tension:0 }
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    animation:{ duration:1000, easing:'easeOutQuart' },
+    plugins:{
+      legend:{ display:false },
+      tooltip:{
+        backgroundColor:'#0b0d13', borderColor:'#222838', borderWidth:1,
+        titleColor:'#e8ecf7', bodyColor:'#e8ecf7', padding:10, displayColors:false,
+        callbacks:{ label:(ctx)=> `${ctx.parsed.y} por 100 mil` }
+      }
+    },
+    scales:{
+      x:{ grid:{ display:false }, ticks:{ color:'#cdd6ee', font:{ weight:'700' } } },
+      y:{ beginAtZero:true, grid:{ color:'#2a3040' }, ticks:{ color:'#cdd6ee', font:{ weight:'700' } } }
+    }
+  }
+});
+</script>
+</body>
+</html>

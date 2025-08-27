@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Login • Viva Lauro!</title>
+
+<!-- ===== Ícones (favicon) — Laptop + VL ===== -->
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png" />
+<link rel="icon" href="favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<meta name="theme-color" content="#0b57d0" />
+
+<!-- ===== Open Graph (WhatsApp/FB) ===== -->
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://guilhermesoj100-collab.github.io/viva-lauro/" />
+<meta property="og:title" content="Viva Lauro! — Escola de Cadetes Mirins" />
+<meta property="og:description" content="Conheça nosso site da comunidade. Juntos contra a criminalidade!" />
+<meta property="og:image" content="https://guilhermesoj100-collab.github.io/viva-lauro/share-banner.jpg?v=8" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="Viva Lauro!" />
+<meta property="og:image:alt" content="Viva Lauro — conheça nosso site da comunidade" />
+
+<!-- ===== Twitter Card (X) ===== -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Viva Lauro! — Escola de Cadetes Mirins" />
+<meta name="twitter:description" content="Conheça nosso site da comunidade. Juntos contra a criminalidade!" />
+<meta name="twitter:image" content="https://guilhermesoj100-collab.github.io/viva-lauro/share-banner.jpg?v=8" />
+
+<style>
+  :root{
+    --blue:#2d8cf0; --ink:#1c1c1c; --mut:#666; --ring:#191919; --paper:#fff;
+    --bg:#0a0b0d; --acc1:#2ea3ff; --acc2:#42e392;
+  }
+  html,body{height:100%}
+  body{
+    margin:0; display:grid; place-items:center; background:var(--bg);
+    font:600 16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink);
+    overflow:hidden; /* o canvas cobre a tela toda */
+  }
+
+  /* ===== Canvas de fundo animado ===== */
+  #bg{
+    position:fixed; inset:0; width:100vw; height:100vh; z-index:-2;
+    background:
+      radial-gradient(1200px 600px at 110% -10%, rgba(46,163,255,.12), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(66,227,146,.12), transparent 60%),
+      #0a0b0d;
+  }
+  /* leve grade brilhando por cima */
+  #gridOverlay{
+    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.08;
+    background-image: linear-gradient(rgba(255,255,255,.25) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.25) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px;
+    animation: drift 28s linear infinite;
+  }
+  @keyframes drift{
+    0%{ background-position: 0 0, 0 0 }
+    100%{ background-position: 200px 200px, 200px 200px }
+  }
+
+  /* ===== Cartão ===== */
+  .card{
+    width:min(400px,92vw);
+    background:rgba(231,235,242,.96);
+    border:2px solid var(--ring);
+    box-shadow:0 30px 60px rgba(0,0,0,.45), 10px 10px 0 #0003;
+    border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px;
+    backdrop-filter:saturate(1.1) blur(6px);
+  }
+  h1{margin:.2rem 0 8px; font-size:26px; text-align:center}
+
+  .tabs{display:flex; gap:8px}
+  .tab{flex:1; text-align:center; padding:10px; border:2px solid var(--ring); border-radius:10px; background:#fff; font-weight:700; cursor:pointer; box-shadow:4px 4px 0 #0003}
+  .tab.active{background:#d9e6ff}
+
+  form{display:flex; flex-direction:column; gap:10px}
+  label{font-size:13px; color:#333}
+  input{
+    width:100%; height:44px; border-radius:10px; border:2px solid var(--ring);
+    background:#fff; font-size:15px; font-weight:600; color:var(--ink); padding:6px 10px;
+    box-shadow:3px 3px 0 #0003
+  }
+  input:focus{border-color:var(--blue)}
+  .hint-row{display:flex; flex-wrap:wrap; gap:8px}
+  .btn{
+    height:44px; padding:0 16px; border:2px solid var(--ring); border-radius:10px; background:#fff; font-weight:800; cursor:pointer; box-shadow:3px 3px 0 #0003
+  }
+  .row{display:flex; justify-content:space-between; align-items:center; gap:10px}
+
+  .alert{display:none; font-size:13px; color:#b00020; background:#ffe9ed; border:1px solid #b00020; padding:6px 8px; border-radius:8px}
+  .ok{display:none; font-size:13px; color:#0a6d2a; background:#e7ffef; border:1px solid #0a6d2a; padding:6px 8px; border-radius:8px}
+  .notice{font-size:13px; color:#0b57d0; background:#eaf2ff; border:1px solid #0b57d0; padding:6px 8px; border-radius:8px}
+
+  .chip{
+    display:inline-block; padding:6px 10px; border:1px solid var(--ring); border-radius:999px;
+    background:#fff; font-size:13px; cursor:pointer; box-shadow:2px 2px 0 #0003
+  }
+  .subtle{font-size:12px; color:#444}
+
+  small{color:#555; text-align:center}
+
+  /* acessibilidade */
+  @media (prefers-reduced-motion: reduce){
+    #gridOverlay{ animation:none }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+<div id="gridOverlay" aria-hidden="true"></div>
+
+<div class="card" role="main" aria-label="Formulário de login e cadastro">
+  <h1>Viva Lauro!</h1>
+
+  <div class="tabs" role="tablist" aria-label="Alternar entre login e cadastro">
+    <button id="tab-login" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="form-login">Entrar</button>
+    <button id="tab-signup" class="tab" type="button" role="tab" aria-selected="false" aria-controls="form-signup">Criar conta</button>
+  </div>
+
+  <!-- LOGIN -->
+  <form id="form-login" autocomplete="on" aria-labelledby="tab-login">
+    <label for="login-email">E-mail</label>
+    <input id="login-email" type="email" placeholder="seu@email.com" autocomplete="username" required />
+    <div class="hint-row">
+      <div id="email-hint-login" class="chip" style="display:none"></div>
+    </div>
+
+    <label for="login-pass">Senha</label>
+    <input id="login-pass" type="password" placeholder="Sua senha" autocomplete="current-password" required />
+    <div class="hint-row">
+      <div id="pwd-hint" class="chip" style="display:none"></div>
+      <span id="caps-login" class="subtle" style="display:none">Caps Lock ativo</span>
+    </div>
+
+    <div class="row">
+      <button class="btn" type="submit">Let’s go</button>
+      <button class="btn" id="forgot-btn" type="button">Esqueceu?</button>
+    </div>
+    <div id="login-err" class="alert"></div>
+    <div class="notice">⚠️ <b>Não esqueça sua senha</b> — salve no seu navegador.</div>
+  </form>
+
+  <!-- SIGNUP -->
+  <form id="form-signup" style="display:none" autocomplete="on" aria-labelledby="tab-signup">
+    <label for="sign-email">E-mail</label>
+    <input id="sign-email" type="email" placeholder="seu@email.com" autocomplete="username" required />
+    <div class="hint-row">
+      <div id="email-hint-sign" class="chip" style="display:none"></div>
+    </div>
+
+    <label for="sign-pass1">Senha</label>
+    <input id="sign-pass1" type="password" placeholder="Senha (mín. 6)" autocomplete="new-password" required />
+    <label for="sign-pass2">Confirmar senha</label>
+    <input id="sign-pass2" type="password" placeholder="Confirmar senha" autocomplete="new-password" required />
+    <div class="hint-row">
+      <span id="caps-sign" class="subtle" style="display:none">Caps Lock ativo</span>
+    </div>
+
+    <div class="row">
+      <button class="btn" type="submit">Cadastrar</button>
+      <button class="btn" id="to-login" type="button">Voltar</button>
+    </div>
+    <div id="sign-err" class="alert"></div>
+    <div id="sign-ok" class="ok">Conta criada! Entrando…</div>
+    <div class="notice">⚠️ <b>Não esqueça sua senha</b> — salve no seu navegador.</div>
+  </form>
+
+  <small>Demo local (front-end). Para produção, use Firebase/Auth0 ou backend próprio.</small>
+</div>
+
+<script>
+/* ====== AUTH (igual ao seu, com melhorias nos "hints") ====== */
+const LS_USERS='auth_users', LS_SESSION='auth_session', LS_HINT='auth_hint', LS_LAST='last_active';
+const INACTIVITY = 30*60*1000;
+const $=s=>document.querySelector(s);
+function getUsers(){ try{return JSON.parse(localStorage.getItem(LS_USERS)||'{}')}catch{return{}} }
+function saveUsers(u){ localStorage.setItem(LS_USERS,JSON.stringify(u)) }
+async function sha256(t){const e=new TextEncoder().encode(t),b=await crypto.subtle.digest("SHA-256",e);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function goHome(){ sessionStorage.setItem('came_from_login','1'); window.location.href="inicial.html"; }
+
+function show(el,m){ el.textContent=m; el.style.display='inline-block'; }
+function hide(el){ el.style.display='none'; }
+function setHint(email,pass){ localStorage.setItem(LS_HINT,JSON.stringify({email,pass})); }
+function getHint(){ try{return JSON.parse(localStorage.getItem(LS_HINT)||'')}catch{return null} }
+
+/* ====== UI: Tabs ====== */
+$("#tab-login").onclick=()=>{ $("#tab-login").classList.add('active'); $("#tab-signup").classList.remove('active'); $("#form-login").style.display='flex'; $("#form-signup").style.display='none'; $("#tab-login").setAttribute('aria-selected','true'); $("#tab-signup").setAttribute('aria-selected','false'); }
+$("#tab-signup").onclick=()=>{ $("#tab-signup").classList.add('active'); $("#tab-login").classList.remove('active'); $("#form-signup").style.display='flex'; $("#form-login").style.display='none'; $("#tab-signup").setAttribute('aria-selected','true'); $("#tab-login").setAttribute('aria-selected','false'); }
+$("#to-login").onclick=()=>$("#tab-login").click();
+
+/* ====== Inatividade ====== */
+function markActive(){ localStorage.setItem(LS_LAST,Date.now()); }
+['click','keydown','mousemove','scroll','touchstart'].forEach(ev=>window.addEventListener(ev,markActive));
+setInterval(()=>{ const last=Number(localStorage.getItem(LS_LAST)||0); if(Date.now()-last>INACTIVITY){ sessionStorage.clear(); alert("Você ficou 30 minutos inativo. Faça login novamente."); location.reload(); } },10000);
+
+/* ====== Chips: e-mail e senha salvos (agora nos dois formulários) ====== */
+function refreshCredentialChips(){
+  const h=getHint();
+  const chipLogin = $("#email-hint-login");
+  const chipSign  = $("#email-hint-sign");
+  const chipPwd   = $("#pwd-hint");
+
+  if(h && h.email){
+    chipLogin.onclick = ()=>{ $("#login-email").value=h.email; $("#login-pass").focus(); };
+    chipSign.onclick  = ()=>{ $("#sign-email").value=h.email; $("#sign-pass1").focus(); };
+    chipPwd.onclick   = ()=>{ $("#login-email").value=h.email; $("#login-pass").value=h.pass; };
+
+    show(chipLogin, "Usar e-mail salvo: "+h.email);
+    show(chipSign , "Usar e-mail salvo: "+h.email);
+    show(chipPwd  , "Usar senha salva para "+h.email);
+  }else{
+    hide(chipLogin); hide(chipSign); hide(chipPwd);
+  }
+}
+
+/* ====== Caps Lock avisos ====== */
+function wireCaps(input, badge){
+  input.addEventListener('keydown',e=>{
+    if(e.getModifierState && typeof e.getModifierState==='function'){
+      const on = e.getModifierState('CapsLock');
+      badge.style.display = on ? 'inline' : 'none';
+    }
+  });
+}
+wireCaps($("#login-pass"), $("#caps-login"));
+wireCaps($("#sign-pass1"), $("#caps-sign"));
+wireCaps($("#sign-pass2"), $("#caps-sign"));
+
+/* ====== Login ====== */
+$("#form-login").addEventListener("submit",async ev=>{
+  ev.preventDefault(); hide($("#login-err"));
+  const email=$("#login-email").value.trim().toLowerCase(), pass=$("#login-pass").value;
+  const users=getUsers(); if(!users[email]) return show($("#login-err"),"Conta não encontrada.");
+  const hash=await sha256(pass); if(hash!==users[email].hash) return show($("#login-err"),"Senha incorreta.");
+  setHint(email,pass); sessionStorage.setItem(LS_SESSION,JSON.stringify({email})); goHome();
+});
+
+/* ====== Signup ====== */
+$("#form-signup").addEventListener("submit",async ev=>{
+  ev.preventDefault(); hide($("#sign-err")); hide($("#sign-ok"));
+  const email=$("#sign-email").value.trim().toLowerCase(), p1=$("#sign-pass1").value, p2=$("#sign-pass2").value;
+  if(p1!==p2) return show($("#sign-err"),"As senhas não conferem.");
+  if(p1.length<6) return show($("#sign-err"),"Use ao menos 6 caracteres.");
+  const users=getUsers(); if(users[email]){ alert("E-mail já cadastrado. Voltando ao login."); $("#tab-login").click(); $("#login-email").value=email; return; }
+  users[email]={hash:await sha256(p1)}; saveUsers(users);
+  setHint(email,p1); show($("#sign-ok"),"Conta criada!");
+  sessionStorage.setItem(LS_SESSION,JSON.stringify({email})); goHome();
+});
+
+/* ====== Esqueceu ====== */
+$("#forgot-btn").onclick=()=>{ alert("Para recuperar, abra o gerenciador de senhas do seu navegador.\nNo Chrome: Configurações > Senhas.\nNo celular: use seu gerenciador (Google/Apple Keychain)."); }
+
+/* ====== Init ====== */
+refreshCredentialChips();
+markActive();
+
+/* ====== FUNDO: partículas + linhas (tela preta) ====== */
+(() => {
+  const canvas = document.getElementById('bg');
+  const ctx = canvas.getContext('2d');
+  let w, h, DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+  let particles = [];
+  const COUNT = 80;           // quantidade de partículas
+  const MAX_DIST = 140;       // distância para conectar linhas
+  const SPEED = 0.25;         // velocidade base
+
+  function resize(){
+    w = canvas.width  = Math.floor(window.innerWidth  * DPR);
+    h = canvas.height = Math.floor(window.innerHeight * DPR);
+    canvas.style.width  = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+  function rand(a,b){ return Math.random()*(b-a)+a }
+  function init(){
+    particles = [];
+    for(let i=0;i<COUNT;i++){
+      particles.push({
+        x: rand(0,w), y: rand(0,h),
+        vx: (Math.random()-.5)*SPEED*DPR, vy: (Math.random()-.5)*SPEED*DPR,
+        r: rand(1.2, 2.6)*DPR, a: Math.random()
+      });
+    }
+  }
+  function frame(){
+    // fundo transparente — o gradiente do CSS já pinta a base
+    ctx.clearRect(0,0,w,h);
+
+    // desenha partículas
+    for(const p of particles){
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0||p.x>w) p.vx*=-1;
+      if(p.y<0||p.y>h) p.vy*=-1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fill();
+    }
+
+    // linhas entre próximas (efeito constelação)
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const a = particles[i], b = particles[j];
+        const dx = a.x-b.x, dy=a.y-b.y;
+        const d = Math.sqrt(dx*dx+dy*dy);
+        if(d < MAX_DIST*DPR){
+          const alpha = 1 - (d/(MAX_DIST*DPR));
+          const grad = ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+          grad.addColorStop(0,'rgba(46,163,255,'+ (0.35*alpha) +')');
+          grad.addColorStop(1,'rgba(66,227,146,'+ (0.35*alpha) +')');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = DPR*0.8;
+          ctx.beginPath();
+          ctx.moveTo(a.x,a.y);
+          ctx.lineTo(b.x,b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    if(!reduceMotion) requestAnimationFrame(frame);
+  }
+
+  let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e=>{
+    reduceMotion = e.matches;
+    if(!reduceMotion) frame();
+  });
+
+  window.addEventListener('resize', ()=>{ resize(); init(); });
+  resize(); init();
+  if(!reduceMotion) frame(); else { ctx.clearRect(0,0,w,h); } // estático se reduzir movimento
+})();
+</script>
+</body>
+</html>
